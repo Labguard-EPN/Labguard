@@ -222,7 +222,7 @@ Los mensajes de commit siguen [Conventional Commits](https://www.conventionalcom
 |---|---|
 | `chore(backend): configuración inicial del proyecto` | Express, CORS, dotenv, MongoDB, bcrypt, jsonwebtoken y variables de entorno |
 | `feat(backend): agregar sistema de login con JWT` | Modelo de usuario, registro, login, perfil y middlewares de token y rol |
-| `chore: preparar despliegue a producción` | CORS por variable de entorno, `/api/health`, configuración de Vercel |
+| `chore: preparar despliegue a producción` | CORS por variable de entorno y ruta `/api/health` |
 | `fix(backend): impedir asignar rol en el registro público` | El registro ignora `rol`; ruta de cambio de rol para administradores |
 | `feat(backend): agregar recuperación de contraseña` | Rutas `/recuperar` y `/restablecer/:token`, correos con Brevo y validaciones |
 
@@ -232,11 +232,9 @@ Los mensajes de commit siguen [Conventional Commits](https://www.conventionalcom
 |---|---|
 | Base de datos | MongoDB Atlas (cluster gratuito M0) |
 | Backend | Render (Web Service) |
-| Frontend | Vercel |
 
 1. **Atlas**: crear el cluster, un usuario de base de datos y permitir el acceso desde `0.0.0.0/0` en *Network Access*. Copiar la cadena `mongodb+srv://...` y agregar el nombre de la base antes del `?`.
 2. **Render**: *New → Web Service* desde el repositorio, con *Root Directory* `backend`, *Build Command* `npm install` y *Start Command* `npm start`. Cargar las variables `MONGODB_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `NODE_ENV=production`, `CORS_ORIGIN`, `FRONTEND_URL`, `BREVO_API_KEY` y `EMAIL_FROM`. Render asigna `PORT` por su cuenta.
-3. **Vercel**: importar el repositorio con *Root Directory* `frontend` (Vite se detecta solo) y la variable `VITE_API_URL=https://<servicio>.onrender.com/api`.
-4. Poner la URL de Vercel en `CORS_ORIGIN` de Render y volver a desplegar.
+3. Cuando el frontend esté desplegado, poner su URL en `CORS_ORIGIN` y `FRONTEND_URL`. Render vuelve a desplegar solo al guardar las variables.
 
-Para comprobarlo: `https://<servicio>.onrender.com/api/health` debe responder `{"status":"ok"}`.
+Para comprobarlo: `https://labcontrol-api-c5ee.onrender.com/api/health` debe responder `{"status":"ok"}`.
