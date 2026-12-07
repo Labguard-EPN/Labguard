@@ -54,7 +54,6 @@ Base de datos conectada
 | `BREVO_API_KEY` | `xkeysib-...` | Clave de la API de Brevo. Si está vacía, el correo se muestra en la consola |
 | `EMAIL_FROM` | `labcontrol@gmail.com` | Remitente de los correos. Debe estar verificado en Brevo |
 
-El archivo `.env` **no se sube a GitHub** (está en el `.gitignore`).
 
 ## Estructura
 
@@ -213,18 +212,6 @@ router.put('/laboratorios/:id', verificarToken, verificarRol('administrador', 'd
 
 - El registro es público y siempre crea estudiantes. Para el primer administrador: registrarse normalmente y luego ejecutar `npm run crear-admin -- correo@x.com` (con `MONGODB_URI` apuntando a la base correcta). Después, ese administrador asigna los demás roles con `PATCH /api/auth/usuarios/:id/rol`.
 - Faltan los módulos del Sprint 1: gestión de usuarios, laboratorios, dispositivos biométricos y enrolamiento de huellas.
-
-## Commits
-
-Los mensajes de commit siguen [Conventional Commits](https://www.conventionalcommits.org/es/v1.0.0/):
-
-| Commit | Descripción |
-|---|---|
-| `chore(backend): configuración inicial del proyecto` | Express, CORS, dotenv, MongoDB, bcrypt, jsonwebtoken y variables de entorno |
-| `feat(backend): agregar sistema de login con JWT` | Modelo de usuario, registro, login, perfil y middlewares de token y rol |
-| `chore: preparar despliegue a producción` | CORS por variable de entorno y ruta `/api/health` |
-| `fix(backend): impedir asignar rol en el registro público` | El registro ignora `rol`; ruta de cambio de rol para administradores |
-| `feat(backend): agregar recuperación de contraseña` | Rutas `/recuperar` y `/restablecer/:token`, correos con Brevo y validaciones |
 
 ## Despliegue en producción
 
