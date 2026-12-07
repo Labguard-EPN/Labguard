@@ -316,6 +316,12 @@
   margin-top: 4px;
 }
 
+.auth-submit:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  transform: none;
+}
+
 .auth-notice {
   display: flex;
   align-items: flex-start;
