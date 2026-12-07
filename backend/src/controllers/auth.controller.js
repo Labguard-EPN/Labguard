@@ -1,13 +1,24 @@
+import crypto from 'crypto'
 import bcrypt from 'bcrypt'
 import jwt from 'jsonwebtoken'
 import Usuario from '../models/Usuario.js'
+import { enviarCorreo } from '../services/email.js'
+import { validarRegistro, validarPassword } from '../utils/validaciones.js'
+
+const MINUTOS_RESET = 30
+const hashToken = (token) => crypto.createHash('sha256').update(token).digest('hex')
 
 export const registrar = async (req, res) => {
     try {
         // El rol no se toma del cliente: todo registro público es 'estudiante'
-        const { nombre, apellido, cedula, email, password } = req.body
+        const { nombre, apellido, cedula, email, password } = req.body ?? {}
 
-        const existe = await Usuario.findOne({ $or: [{ email }, { cedula }] })
+        const error = validarRegistro({ nombre, apellido, cedula, email, password })
+        if (error) {
+            return res.status(400).json({ mensaje: error })
+        }
+
+        const existe = await Usuario.findOne({ $or: [{ email: email.toLowerCase() }, { cedula }] })
         if (existe) {
             return res.status(400).json({ mensaje: 'El email o la cédula ya están registrados' })
         }
@@ -30,9 +41,13 @@ export const registrar = async (req, res) => {
 
 export const login = async (req, res) => {
     try {
-        const { email, password } = req.body
+        const { email, password } = req.body ?? {}
 
-        const usuario = await Usuario.findOne({ email })
+        if (typeof email !== 'string' || typeof password !== 'string' || !email || !password) {
+            return res.status(400).json({ mensaje: 'Email y contraseña son obligatorios' })
+        }
+
+        const usuario = await Usuario.findOne({ email: email.toLowerCase() })
         if (!usuario || !usuario.activo) {
             return res.status(401).json({ mensaje: 'Credenciales incorrectas' })
         }
@@ -79,7 +94,7 @@ export const cambiarRol = async (req, res) => {
         const usuario = await Usuario.findByIdAndUpdate(
             req.params.id,
             { rol },
-            { new: true }
+            { returnDocument: 'after' }
         ).select('-password')
 
         if (!usuario) {
@@ -89,5 +104,85 @@ export const cambiarRol = async (req, res) => {
         res.json({ mensaje: 'Rol actualizado', usuario })
     } catch (error) {
         res.status(500).json({ mensaje: 'Error al cambiar el rol', error: error.message })
+    }
+}
+
+// Envía un correo con el enlace para restablecer la contraseña
+export const recuperarPassword = async (req, res) => {
+    const respuestaGenerica = {
+        mensaje: 'Si el email está registrado, recibirás un correo con las instrucciones'
+    }
+
+    try {
+        const { email } = req.body ?? {}
+        if (typeof email !== 'string' || !email) {
+            return res.status(400).json({ mensaje: 'El email es obligatorio' })
+        }
+
+        const usuario = await Usuario.findOne({ email: email.toLowerCase() })
+        // Misma respuesta exista o no, para no revelar qué correos están registrados
+        if (!usuario || !usuario.activo) {
+            return res.json(respuestaGenerica)
+        }
+
+        const token = crypto.randomBytes(32).toString('hex')
+        usuario.resetToken = hashToken(token)
+        usuario.resetTokenExpira = new Date(Date.now() + MINUTOS_RESET * 60 * 1000)
+        await usuario.save()
+
+        const enlace = `${process.env.FRONTEND_URL || 'http://localhost:5173'}/restablecer/${token}`
+
+        try {
+            await enviarCorreo({
+                para: usuario.email,
+                asunto: 'Recupera tu contraseña - LabControl',
+                html: `
+                    <p>Hola ${usuario.nombre},</p>
+                    <p>Recibimos una solicitud para restablecer tu contraseña.</p>
+                    <p><a href="${enlace}">Haz clic aquí para crear una nueva contraseña</a></p>
+                    <p>El enlace vence en ${MINUTOS_RESET} minutos. Si no lo solicitaste, ignora este correo.</p>
+                `
+            })
+        } catch (error) {
+            usuario.resetToken = undefined
+            usuario.resetTokenExpira = undefined
+            await usuario.save()
+            console.log('Error al enviar el correo:', error.message)
+            return res.status(500).json({ mensaje: 'No se pudo enviar el correo, intenta más tarde' })
+        }
+
+        res.json(respuestaGenerica)
+    } catch (error) {
+        res.status(500).json({ mensaje: 'Error al recuperar la contraseña', error: error.message })
+    }
+}
+
+// Guarda la nueva contraseña si el token es válido y no ha vencido
+export const restablecerPassword = async (req, res) => {
+    try {
+        const { password } = req.body ?? {}
+
+        const error = validarPassword(password)
+        if (error) {
+            return res.status(400).json({ mensaje: error })
+        }
+
+        const usuario = await Usuario.findOne({
+            resetToken: hashToken(req.params.token),
+            resetTokenExpira: { $gt: new Date() }
+        })
+
+        if (!usuario) {
+            return res.status(400).json({ mensaje: 'El enlace no es válido o ya venció' })
+        }
+
+        usuario.password = await bcrypt.hash(password, 10)
+        usuario.resetToken = undefined
+        usuario.resetTokenExpira = undefined
+        await usuario.save()
+
+        res.json({ mensaje: 'Contraseña actualizada, ya puedes iniciar sesión' })
+    } catch (error) {
+        res.status(500).json({ mensaje: 'Error al restablecer la contraseña', error: error.message })
     }
 }

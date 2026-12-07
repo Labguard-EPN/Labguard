@@ -12,7 +12,10 @@ const usuarioSchema = new mongoose.Schema(
             enum: ['administrador', 'docente', 'estudiante'],
             default: 'estudiante'
         },
-        activo: { type: Boolean, default: true }
+        activo: { type: Boolean, default: true },
+        // Recuperación de contraseña: se guarda el hash del token, nunca el token
+        resetToken: { type: String, select: false },
+        resetTokenExpira: { type: Date, select: false }
     },
     { timestamps: true }
 )

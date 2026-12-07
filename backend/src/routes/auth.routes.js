@@ -1,11 +1,13 @@
 import { Router } from 'express'
-import { registrar, login, perfil, cambiarRol } from '../controllers/auth.controller.js'
+import { registrar, login, perfil, cambiarRol, recuperarPassword, restablecerPassword } from '../controllers/auth.controller.js'
 import { verificarToken, verificarRol } from '../middlewares/auth.js'
 
 const router = Router()
 
 router.post('/registro', registrar)
 router.post('/login', login)
+router.post('/recuperar', recuperarPassword)
+router.post('/restablecer/:token', restablecerPassword)
 router.get('/perfil', verificarToken, perfil)
 router.patch('/usuarios/:id/rol', verificarToken, verificarRol('administrador'), cambiarRol)
 
