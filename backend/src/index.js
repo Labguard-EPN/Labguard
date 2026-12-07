@@ -9,11 +9,17 @@ dotenv.config()
 const app = express()
 const PORT = process.env.PORT || 3000
 
-app.use(cors())
+// Orígenes permitidos (separados por coma). Si no se define, se permite cualquiera (solo desarrollo)
+const origenes = process.env.CORS_ORIGIN?.split(',').map(o => o.trim()).filter(Boolean)
+app.use(cors({ origin: origenes?.length ? origenes : '*' }))
 app.use(express.json())
 
 app.get('/', (req, res) => {
     res.send('API funcionando')
+})
+
+app.get('/api/health', (req, res) => {
+    res.json({ status: 'ok' })
 })
 
 app.use('/api/auth', authRoutes)
@@ -21,5 +27,5 @@ app.use('/api/auth', authRoutes)
 conectarDB()
 
 app.listen(PORT, () => {
-    console.log(`Servidor en http://localhost:${PORT}`)
+    console.log(`Servidor escuchando en el puerto ${PORT}`)
 })
