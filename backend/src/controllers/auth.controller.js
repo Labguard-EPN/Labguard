@@ -4,7 +4,8 @@ import Usuario from '../models/Usuario.js'
 
 export const registrar = async (req, res) => {
     try {
-        const { nombre, apellido, cedula, email, password, rol } = req.body
+        // El rol no se toma del cliente: todo registro público es 'estudiante'
+        const { nombre, apellido, cedula, email, password } = req.body
 
         const existe = await Usuario.findOne({ $or: [{ email }, { cedula }] })
         if (existe) {
@@ -18,8 +19,7 @@ export const registrar = async (req, res) => {
             apellido,
             cedula,
             email,
-            password: passwordCifrada,
-            rol
+            password: passwordCifrada
         })
 
         res.status(201).json({ mensaje: 'Usuario registrado', id: usuario._id })
@@ -63,5 +63,31 @@ export const perfil = async (req, res) => {
         res.json(usuario)
     } catch (error) {
         res.status(500).json({ mensaje: 'Error al obtener el perfil', error: error.message })
+    }
+}
+
+// Solo un administrador puede cambiar el rol de un usuario
+export const cambiarRol = async (req, res) => {
+    try {
+        const { rol } = req.body
+        const rolesValidos = Usuario.schema.path('rol').enumValues
+
+        if (!rolesValidos.includes(rol)) {
+            return res.status(400).json({ mensaje: `Rol no válido. Opciones: ${rolesValidos.join(', ')}` })
+        }
+
+        const usuario = await Usuario.findByIdAndUpdate(
+            req.params.id,
+            { rol },
+            { new: true }
+        ).select('-password')
+
+        if (!usuario) {
+            return res.status(404).json({ mensaje: 'Usuario no encontrado' })
+        }
+
+        res.json({ mensaje: 'Rol actualizado', usuario })
+    } catch (error) {
+        res.status(500).json({ mensaje: 'Error al cambiar el rol', error: error.message })
     }
 }

@@ -13,7 +13,8 @@
   "main": "src/index.js",
   "scripts": {
     "start": "node src/index.js",
-    "dev": "node --watch src/index.js"
+    "dev": "node --watch src/index.js",
+    "crear-admin": "node src/scripts/crearAdmin.js"
   },
   "keywords": [],
   "author": "",
