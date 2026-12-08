@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 480" width="560" height="480" role="img" aria-labelledby="aboutTitle aboutDesc">
+  <title id="aboutTitle">Gestión centralizada de laboratorios, usuarios y dispositivos</title>
+  <desc id="aboutDesc">Diagrama con LabGuard al centro conectado a administradores, laboratorios, un lector biométrico y un acceso autorizado.</desc>
+  <defs>
+    <linearGradient id="about-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F7F9FC" />
+      <stop offset="1" stop-color="#E9EEF5" />
+    </linearGradient>
+    <linearGradient id="about-navy" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#123C63" />
+      <stop offset="1" stop-color="#071C33" />
+    </linearGradient>
+    <linearGradient id="about-gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F2C14E" />
+      <stop offset="1" stop-color="#D9A521" />
+    </linearGradient>
+    <radialGradient id="about-glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#D9A521" stop-opacity="0.22" />
+      <stop offset="1" stop-color="#D9A521" stop-opacity="0" />
+    </radialGradient>
+    <pattern id="about-dots" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.4" fill="#0A2A4A" fill-opacity="0.07" />
+    </pattern>
+    <filter id="about-shadow" x="-30%" y="-30%" width="160%" height="170%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#0A2A4A" flood-opacity="0.16" />
+    </filter>
+  </defs>
+
+  <rect width="560" height="480" rx="28" fill="url(#about-bg)" />
+  <rect width="560" height="480" rx="28" fill="url(#about-dots)" />
+  <circle cx="474" cy="70" r="130" fill="url(#about-glow)" />
+
+  <!-- Conexiones -->
+  <g fill="none" stroke="#9DB4CB" stroke-width="2" stroke-dasharray="5 7" stroke-linecap="round">
+    <path d="M220 94H250V176" />
+    <path d="M220 386H250V308" />
+    <path d="M340 94H320V176" />
+    <path d="M340 386H320V308" />
+  </g>
+  <g fill="#D9A521">
+    <circle cx="250" cy="176" r="4" />
+    <circle cx="250" cy="308" r="4" />
+    <circle cx="320" cy="176" r="4" />
+    <circle cx="320" cy="308" r="4" />
+  </g>
+
+  <!-- Tarjetas secundarias -->
+  <g filter="url(#about-shadow)">
+    <rect x="40" y="56" width="180" height="76" rx="16" fill="#FFFFFF" stroke="#E3E8EF" />
+    <rect x="40" y="348" width="180" height="76" rx="16" fill="#FFFFFF" stroke="#E3E8EF" />
+    <rect x="340" y="56" width="180" height="76" rx="16" fill="#FFFFFF" stroke="#E3E8EF" />
+    <rect x="340" y="348" width="180" height="76" rx="16" fill="#FFFFFF" stroke="#E3E8EF" />
+  </g>
+
+  <!-- Administrador -->
+  <circle cx="74" cy="94" r="20" fill="#EAF0F6" />
+  <g fill="none" stroke="#0A2A4A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="74" cy="89" r="7" />
+    <path d="M61 106c1.6-6 6.8-9 13-9s11.4 3 13 9" />
+  </g>
+  <text x="104" y="88" fill="#0A2A4A" font-family="Inter, Segoe UI, sans-serif" font-size="12" font-weight="700">Administrador</text>
+  <text x="104" y="106" fill="#5B6770" font-family="Inter, Segoe UI, sans-serif" font-size="10">Gestión de usuarios</text>
+
+  <!-- Laboratorios -->
+  <circle cx="74" cy="386" r="20" fill="#EAF0F6" />
+  <g fill="none" stroke="#B3202E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M68 376h12" />
+    <path d="M70 376v8l-7 12a3 3 0 0 0 2.6 4.5h12.8A3 3 0 0 0 81 396l-7-12v-8" />
+    <path d="M68 389h12" />
+  </g>
+  <text x="104" y="380" fill="#0A2A4A" font-family="Inter, Segoe UI, sans-serif" font-size="12" font-weight="700">Laboratorios</text>
+  <text x="104" y="398" fill="#5B6770" font-family="Inter, Segoe UI, sans-serif" font-size="10">Espacios y capacidad</text>
+
+  <!-- Dispositivo -->
+  <circle cx="374" cy="94" r="20" fill="#EAF0F6" />
+  <g fill="none" stroke="#0A2A4A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="366" y="86" width="16" height="16" rx="3" />
+    <path d="M370 82v4M378 82v4M370 102v4M378 102v4M362 90h4M362 98h4M386 90h4M386 98h4" />
+    <rect x="371" y="91" width="6" height="6" rx="1" fill="#D9A521" stroke="none" />
+  </g>
+  <text x="404" y="88" fill="#0A2A4A" font-family="Inter, Segoe UI, sans-serif" font-size="12" font-weight="700">Lector ESP32</text>
+  <text x="404" y="106" fill="#5B6770" font-family="Inter, Segoe UI, sans-serif" font-size="10">Dispositivo biométrico</text>
+
+  <!-- Acceso -->
+  <circle cx="374" cy="386" r="20" fill="#EAF0F6" />
+  <g fill="none" stroke="#D9A521" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="374" cy="386" r="12" />
+    <path d="m368.5 386 4 4 7-8" />
+  </g>
+  <text x="404" y="380" fill="#0A2A4A" font-family="Inter, Segoe UI, sans-serif" font-size="12" font-weight="700">Acceso autorizado</text>
+  <text x="404" y="398" fill="#5B6770" font-family="Inter, Segoe UI, sans-serif" font-size="10">Huella verificada</text>
+
+  <!-- Núcleo LabGuard -->
+  <g filter="url(#about-shadow)">
+    <rect x="196" y="176" width="168" height="132" rx="22" fill="url(#about-navy)" />
+  </g>
+  <g transform="translate(280 220)" fill="none" stroke="url(#about-gold)" stroke-width="2.6" stroke-linecap="round">
+    <path d="M0 -20c-11 0-19 8-19 19 0 14-3 22-7 28" />
+    <path d="M0 -20c11 0 19 8 19 19 0 14 3 22 7 28" />
+    <path d="M0 -12c-6 0-11 5-11 11 0 17-4 26-8 33" />
+    <path d="M0 -12c6 0 11 5 11 11 0 17 4 26 8 33" />
+    <path d="M0 -4c-2 0-4 1.8-4 4 0 20-5 29-9 36" />
+    <path d="M0 -4c2 0 4 1.8 4 4 0 20 5 29 9 36" />
+    <path d="M0 3v6" />
+  </g>
+  <text x="280" y="268" text-anchor="middle" fill="#FFFFFF" font-family="Sora, Inter, sans-serif" font-size="16" font-weight="700">LabGuard</text>
+  <text x="280" y="286" text-anchor="middle" fill="#9FB6CE" font-family="Inter, Segoe UI, sans-serif" font-size="10">Gestión centralizada</text>
+</svg>
