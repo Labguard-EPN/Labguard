@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
+import { toast } from 'react-toastify';
 import {
   ArrowLeft,
   ArrowRight,
@@ -15,6 +16,7 @@ import {
   ShieldCheck,
   UsersRound,
 } from 'lucide-react';
+import api from '../api/client';
 import Logo from '../components/Logo';
 import './Login.css';
 
@@ -98,12 +100,19 @@ function LoginForm({ onSwitch }) {
   const {
     register,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm({ mode: 'onTouched' });
-  const [notice, setNotice] = useState('');
 
-  const onSubmit = () => {
-    setNotice('Vista de demostración. La autenticación se conectará con el backend de LabGuard.');
+  const onSubmit = async ({ email, password }) => {
+    try {
+      const { data } = await api.post('/auth/login', { email, password });
+      localStorage.setItem('token', data.token);
+      toast.success(data.mensaje);
+    } catch (error) {
+      toast.error(
+        error.response?.data?.mensaje || 'No se pudo conectar con el servidor'
+      );
+    }
   };
 
   return (
@@ -139,17 +148,14 @@ function LoginForm({ onSwitch }) {
         </button>
       </div>
 
-      <button type="submit" className="btn btn--primary auth-submit">
-        Iniciar sesión
+      <button
+        type="submit"
+        className="btn btn--primary auth-submit"
+        disabled={isSubmitting}
+      >
+        {isSubmitting ? 'Ingresando...' : 'Iniciar sesión'}
         <LogIn size={18} aria-hidden="true" />
       </button>
-
-      {notice && (
-        <p className="auth-notice" role="status">
-          <Info size={17} aria-hidden="true" />
-          <span>{notice}</span>
-        </p>
-      )}
 
       <p className="auth-switch">
         <Link className="auth-link" to="/registro">
