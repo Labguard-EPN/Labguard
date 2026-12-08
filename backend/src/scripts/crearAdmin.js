@@ -14,7 +14,7 @@ if (!email) {
 
 await mongoose.connect(process.env.MONGODB_URI)
 
-const usuario = await Usuario.findOneAndUpdate({ email }, { rol: 'administrador' }, { new: true })
+const usuario = await Usuario.findOneAndUpdate({ email }, { rol: 'administrador' }, { returnDocument: 'after' })
 
 if (usuario) {
     console.log(`${usuario.email} ahora es administrador`)
