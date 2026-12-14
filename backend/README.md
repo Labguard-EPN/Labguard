@@ -50,8 +50,10 @@ Base de datos conectada
 | `JWT_EXPIRES_IN` | `8h` | Cuánto dura un token antes de expirar |
 | `NODE_ENV` | `production` | Entorno de ejecución |
 | `CORS_ORIGIN` | `https://mi-app.vercel.app` | Orígenes permitidos, separados por coma |
+| `FRONTEND_URL` | `https://mi-app.vercel.app` | Se usa para armar el enlace del correo de recuperación |
+| `BREVO_API_KEY` | `xkeysib-...` | Clave de la API de Brevo. Si está vacía, el correo se muestra en la consola |
+| `EMAIL_FROM` | `labcontrol@gmail.com` | Remitente de los correos. Debe estar verificado en Brevo |
 
-El archivo `.env` **no se sube a GitHub** (está en el `.gitignore`).
 
 ## Estructura
 
@@ -66,11 +68,17 @@ backend/
     ├── models/
     │   └── Usuario.js              # Modelo de usuario
     ├── controllers/
-    │   └── auth.controller.js      # Registro, login y perfil
+    │   └── auth.controller.js      # Registro, login, perfil, roles y recuperación
     ├── middlewares/
     │   └── auth.js                 # Verificación de token y de rol
-    └── routes/
-        └── auth.routes.js          # Rutas de /api/auth
+    ├── routes/
+    │   └── auth.routes.js          # Rutas de /api/auth
+    ├── services/
+    │   └── email.js                # Envío de correos con Brevo
+    ├── utils/
+    │   └── validaciones.js         # Validación de registro y contraseña
+    └── scripts/
+        └── crearAdmin.js           # npm run crear-admin -- correo@x.com
 ```
 
 ## Modelo Usuario
@@ -84,6 +92,8 @@ backend/
 | password | String | Obligatorio, se guarda cifrada con bcrypt |
 | rol | String | `administrador`, `docente` o `estudiante` (por defecto `estudiante`) |
 | activo | Boolean | Por defecto `true`. Si es `false` no puede iniciar sesión |
+| resetToken | String | Hash del token de recuperación. No se devuelve en las consultas |
+| resetTokenExpira | Date | Vencimiento del token de recuperación (30 minutos) |
 
 También se guardan `createdAt` y `updatedAt` automáticamente.
 
@@ -91,7 +101,7 @@ También se guardan `createdAt` y `updatedAt` automáticamente.
 
 ### POST `/api/auth/registro`
 
-Crea un usuario.
+Crea un usuario. Siempre con rol `estudiante`: si se envía `rol`, se ignora.
 
 ```json
 {
@@ -99,14 +109,15 @@ Crea un usuario.
   "apellido": "Pérez",
   "cedula": "0102030405",
   "email": "ana@test.com",
-  "password": "12345678",
-  "rol": "docente"
+  "password": "12345678"
 }
 ```
 
+Validaciones: todos los campos son obligatorios, email válido, cédula de 10 dígitos y contraseña de al menos 8 caracteres.
+
 Respuestas:
 - `201` → `{ "mensaje": "Usuario registrado", "id": "..." }`
-- `400` → el email o la cédula ya están registrados
+- `400` → falta un campo, un dato no es válido, o el email o la cédula ya están registrados
 
 ### POST `/api/auth/login`
 
@@ -121,7 +132,47 @@ Inicia sesión y devuelve el token.
 
 Respuestas:
 - `200` → `{ "mensaje": "Inicio de sesión correcto", "token": "eyJhbGci..." }`
+- `400` → falta el email o la contraseña
 - `401` → credenciales incorrectas o usuario desactivado
+
+### POST `/api/auth/recuperar`
+
+Envía al correo un enlace para restablecer la contraseña: `FRONTEND_URL/restablecer/<token>`. El enlace vence en 30 minutos.
+
+```json
+{ "email": "ana@test.com" }
+```
+
+Respuestas:
+- `200` → `{ "mensaje": "Si el email está registrado, recibirás un correo con las instrucciones" }`. Es la misma respuesta aunque el email no exista, para no revelar qué correos están registrados
+- `400` → no se envió el email
+- `500` → no se pudo enviar el correo
+
+### POST `/api/auth/restablecer/:token`
+
+Guarda la nueva contraseña. El `token` es el que viene en el enlace del correo y solo se puede usar una vez.
+
+```json
+{ "password": "nuevaClave123" }
+```
+
+Respuestas:
+- `200` → `{ "mensaje": "Contraseña actualizada, ya puedes iniciar sesión" }`
+- `400` → la contraseña tiene menos de 8 caracteres, o el enlace no es válido o ya venció
+
+### PATCH `/api/auth/usuarios/:id/rol`
+
+Cambia el rol de un usuario. Solo para `administrador` (necesita token).
+
+```json
+{ "rol": "docente" }
+```
+
+Respuestas:
+- `200` → `{ "mensaje": "Rol actualizado", "usuario": { ... } }`
+- `400` → rol no válido
+- `403` → el usuario que hace la petición no es administrador
+- `404` → usuario no encontrado
 
 ### GET `/api/auth/perfil`
 
@@ -159,20 +210,8 @@ router.put('/laboratorios/:id', verificarToken, verificarRol('administrador', 'd
 
 ## Pendiente
 
-- Por ahora el registro está abierto: cualquiera puede registrarse y elegir su rol, incluso `administrador`. Según el Sprint 1, solo el administrador debe crear usuarios. Cuando ya exista el primer administrador, hay que proteger la ruta así:
-  ```js
-  router.post('/registro', verificarToken, verificarRol('administrador'), registrar)
-  ```
+- El registro es público y siempre crea estudiantes. Para el primer administrador: registrarse normalmente y luego ejecutar `npm run crear-admin -- correo@x.com` (con `MONGODB_URI` apuntando a la base correcta). Después, ese administrador asigna los demás roles con `PATCH /api/auth/usuarios/:id/rol`.
 - Faltan los módulos del Sprint 1: gestión de usuarios, laboratorios, dispositivos biométricos y enrolamiento de huellas.
-
-## Commits
-
-Los mensajes de commit siguen [Conventional Commits](https://www.conventionalcommits.org/es/v1.0.0/):
-
-| Commit | Descripción |
-|---|---|
-| `chore(backend): configuración inicial del proyecto` | Express, CORS, dotenv, MongoDB, bcrypt, jsonwebtoken y variables de entorno |
-| `feat(backend): agregar sistema de login con JWT` | Modelo de usuario, registro, login, perfil y middlewares de token y rol |
 
 ## Despliegue en producción
 
@@ -180,11 +219,9 @@ Los mensajes de commit siguen [Conventional Commits](https://www.conventionalcom
 |---|---|
 | Base de datos | MongoDB Atlas (cluster gratuito M0) |
 | Backend | Render (Web Service) |
-| Frontend | Vercel |
 
 1. **Atlas**: crear el cluster, un usuario de base de datos y permitir el acceso desde `0.0.0.0/0` en *Network Access*. Copiar la cadena `mongodb+srv://...` y agregar el nombre de la base antes del `?`.
-2. **Render**: *New → Web Service* desde el repositorio, con *Root Directory* `backend`, *Build Command* `npm install` y *Start Command* `npm start`. Cargar las variables `MONGODB_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `NODE_ENV=production` y `CORS_ORIGIN`. Render asigna `PORT` por su cuenta.
-3. **Vercel**: importar el repositorio con *Root Directory* `frontend` (Vite se detecta solo) y la variable `VITE_API_URL=https://<servicio>.onrender.com/api`.
-4. Poner la URL de Vercel en `CORS_ORIGIN` de Render y volver a desplegar.
+2. **Render**: *New → Web Service* desde el repositorio, con *Root Directory* `backend`, *Build Command* `npm install` y *Start Command* `npm start`. Cargar las variables `MONGODB_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `NODE_ENV=production`, `CORS_ORIGIN`, `FRONTEND_URL`, `BREVO_API_KEY` y `EMAIL_FROM`. Render asigna `PORT` por su cuenta.
+3. Cuando el frontend esté desplegado, poner su URL en `CORS_ORIGIN` y `FRONTEND_URL`. Render vuelve a desplegar solo al guardar las variables.
 
-Para comprobarlo: `https://<servicio>.onrender.com/api/health` debe responder `{"status":"ok"}`.
+Para comprobarlo: `https://labcontrol-api-c5ee.onrender.com/api/health` debe responder `{"status":"ok"}`.
