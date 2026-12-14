@@ -23,6 +23,7 @@ function App() {
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
         <Route path="/registro" element={<Register />} />
+        <Route path="/restablecer/:token" element={<Login />} />
       </Route>
 
       {/* Rutas protegidas */}

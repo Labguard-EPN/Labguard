@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
 import {
@@ -9,7 +9,7 @@ import {
   Cpu,
   Eye,
   EyeOff,
-  Info,
+  KeyRound,
   Lock,
   LogIn,
   Mail,
@@ -170,11 +170,20 @@ function RecoverForm({ onSwitch }) {
   const {
     register,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm({ mode: 'onTouched' });
   const [sent, setSent] = useState(false);
 
-  const onSubmit = () => setSent(true);
+  const onSubmit = async ({ email }) => {
+    try {
+      await api.post('/auth/recuperar', { email });
+      setSent(true);
+    } catch (error) {
+      toast.error(
+        error.response?.data?.mensaje || 'No se pudo conectar con el servidor'
+      );
+    }
+  };
 
   if (sent) {
     return (
@@ -186,10 +195,6 @@ function RecoverForm({ onSwitch }) {
         <p className="auth__subtitle">
           Si el correo está registrado, enviaremos las instrucciones para restablecer tu
           contraseña.
-        </p>
-        <p className="auth-notice">
-          <Info size={17} aria-hidden="true" />
-          <span>Vista de demostración: no se envía ningún correo real.</span>
         </p>
         <button
           type="button"
@@ -218,8 +223,12 @@ function RecoverForm({ onSwitch }) {
         inputProps={register('email', emailRules)}
       />
 
-      <button type="submit" className="btn btn--primary auth-submit">
-        Enviar instrucciones
+      <button
+        type="submit"
+        className="btn btn--primary auth-submit"
+        disabled={isSubmitting}
+      >
+        {isSubmitting ? 'Enviando...' : 'Enviar instrucciones'}
         <ArrowRight size={18} aria-hidden="true" />
       </button>
 
@@ -231,7 +240,78 @@ function RecoverForm({ onSwitch }) {
   );
 }
 
+function ResetForm({ token }) {
+  const navigate = useNavigate();
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm({ mode: 'onTouched' });
+
+  const onSubmit = async ({ password }) => {
+    try {
+      const { data } = await api.post(`/auth/restablecer/${token}`, { password });
+      toast.success(data.mensaje);
+      navigate('/login', { replace: true });
+    } catch (error) {
+      toast.error(
+        error.response?.data?.mensaje || 'No se pudo conectar con el servidor'
+      );
+    }
+  };
+
+  return (
+    <form className="auth-form" onSubmit={handleSubmit(onSubmit)} noValidate>
+      <header className="auth-form__head">
+        <h1 className="auth__title">Crea una nueva contraseña</h1>
+        <p className="auth__subtitle">
+          Escribe tu nueva contraseña. El enlace es válido por 30 minutos y solo se puede
+          usar una vez.
+        </p>
+      </header>
+
+      <PasswordField
+        id="reset-password"
+        label="Nueva contraseña"
+        autoComplete="new-password"
+        error={errors.password?.message}
+        inputProps={register('password', {
+          required: 'Ingresa tu nueva contraseña.',
+          minLength: { value: 8, message: 'Usa al menos 8 caracteres.' },
+        })}
+      />
+
+      <PasswordField
+        id="reset-confirm"
+        label="Confirmar contraseña"
+        autoComplete="new-password"
+        error={errors.confirmar?.message}
+        inputProps={register('confirmar', {
+          required: 'Confirma tu nueva contraseña.',
+          validate: (value, values) =>
+            value === values.password || 'Las contraseñas no coinciden.',
+        })}
+      />
+
+      <button
+        type="submit"
+        className="btn btn--primary auth-submit"
+        disabled={isSubmitting}
+      >
+        {isSubmitting ? 'Guardando...' : 'Guardar contraseña'}
+        <KeyRound size={18} aria-hidden="true" />
+      </button>
+
+      <Link className="auth-back" to="/login">
+        <ArrowLeft size={16} aria-hidden="true" />
+        Volver a iniciar sesión
+      </Link>
+    </form>
+  );
+}
+
 function Login() {
+  const { token } = useParams();
   const [mode, setMode] = useState('login');
 
   return (
@@ -273,8 +353,14 @@ function Login() {
         </aside>
 
         <section className="auth__panel" aria-label="Formulario de acceso a LabGuard">
-          {mode === 'login' && <LoginForm onSwitch={setMode} />}
-          {mode === 'recover' && <RecoverForm onSwitch={setMode} />}
+          {token ? (
+            <ResetForm token={token} />
+          ) : (
+            <>
+              {mode === 'login' && <LoginForm onSwitch={setMode} />}
+              {mode === 'recover' && <RecoverForm onSwitch={setMode} />}
+            </>
+          )}
         </section>
       </div>
     </main>
