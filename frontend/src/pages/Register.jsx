@@ -12,7 +12,7 @@ import './Register.css';
 
 const nameRules = (campo) => ({
   required: `Ingresa tu ${campo}.`,
-  validate: (value) => value.trim().length >= 2 || `Ingresa un ${campo} vǭlido.`,
+  validate: (value) => value.trim().length >= 2 || `Ingresa un ${campo} válido.`,
 });
 
 function Field({ id, label, icon: Icon, type = 'text', error, inputProps, ...rest }) {
@@ -38,7 +38,7 @@ function Field({ id, label, icon: Icon, type = 'text', error, inputProps, ...res
             type="button"
             className="auth-input__toggle"
             onClick={() => setVisible((value) => !value)}
-            aria-label={visible ? 'Ocultar contrase��a' : 'Mostrar contrase��a'}
+            aria-label={visible ? 'Ocultar contraseña' : 'Mostrar contraseña'}
             aria-pressed={visible}
           >
             {visible ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
@@ -75,7 +75,7 @@ function RegisterForm() {
     } catch (error) {
       setServerError(
         error.response?.data?.mensaje ||
-          'No pudimos conectar con el servidor. Revisa tu conexi��n e intenta de nuevo.'
+          'No pudimos conectar con el servidor. Revisa tu conexión e intenta de nuevo.'
       );
     }
   };
@@ -89,7 +89,7 @@ function RegisterForm() {
         <h1 className="auth__title">Cuenta creada</h1>
         <p className="auth__subtitle">Ya quedaste registrado como estudiante en LabGuard.</p>
         <Link className="btn btn--primary auth-submit" to="/login">
-          Ir a iniciar sesi��n
+          Ir a iniciar sesión
           <ArrowRight size={18} aria-hidden="true" />
         </Link>
       </div>
@@ -101,7 +101,7 @@ function RegisterForm() {
       <header className="auth-form__head">
         <h1 className="auth__title">Crea tu cuenta</h1>
         <p className="auth__subtitle">
-          Completa tus datos para acceder a la gesti��n de laboratorios.
+          Completa tus datos para acceder a la gestión de laboratorios.
         </p>
       </header>
 
@@ -112,50 +112,50 @@ function RegisterForm() {
           inputProps={register('nombre', nameRules('nombre'))}
         />
         <Field
-          id="reg-apellido" label="Apellido" icon={User} autoComplete="family-name" placeholder="PǸrez"
+          id="reg-apellido" label="Apellido" icon={User} autoComplete="family-name" placeholder="Pérez"
           error={errors.apellido?.message}
           inputProps={register('apellido', nameRules('apellido'))}
         />
       </div>
 
       <Field
-        id="reg-cedula" label="CǸdula" icon={IdCard} inputMode="numeric" maxLength={10}
-        placeholder="10 d��gitos"
+        id="reg-cedula" label="Cédula" icon={IdCard} inputMode="numeric" maxLength={10}
+        placeholder="10 dígitos"
         error={errors.cedula?.message}
         inputProps={register('cedula', {
-          required: 'Ingresa tu cǸdula.',
-          pattern: { value: /^\d{10}$/, message: 'La cǸdula debe tener 10 d��gitos.' },
+          required: 'Ingresa tu cédula.',
+          pattern: { value: /^\d{10}$/, message: 'La cédula debe tener 10 dígitos.' },
         })}
       />
 
       <Field
-        id="reg-email" label="Correo electr��nico" icon={Mail} type="email" autoComplete="email"
+        id="reg-email" label="Correo electrónico" icon={Mail} type="email" autoComplete="email"
         placeholder="nombre@epn.edu.ec"
         error={errors.email?.message}
         inputProps={register('email', {
-          required: 'Ingresa tu correo electr��nico.',
-          pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Ingresa un correo electr��nico vǭlido.' },
+          required: 'Ingresa tu correo electrónico.',
+          pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Ingresa un correo electrónico válido.' },
         })}
       />
 
       <div className="register-grid">
         <Field
-          id="reg-password" label="Contrase��a" icon={Lock} type="password"
-          autoComplete="new-password" placeholder="M��nimo 8 caracteres"
+          id="reg-password" label="Contraseña" icon={Lock} type="password"
+          autoComplete="new-password" placeholder="Mínimo 8 caracteres"
           error={errors.password?.message}
           inputProps={register('password', {
-            required: 'Crea una contrase��a.',
+            required: 'Crea una contraseña.',
             minLength: { value: 8, message: 'Usa al menos 8 caracteres.' },
             deps: ['confirmar'],
           })}
         />
         <Field
-          id="reg-confirmar" label="Confirmar contrase��a" icon={Lock} type="password"
-          autoComplete="new-password" placeholder="Rep��tela"
+          id="reg-confirmar" label="Confirmar contraseña" icon={Lock} type="password"
+          autoComplete="new-password" placeholder="Repítela"
           error={errors.confirmar?.message}
           inputProps={register('confirmar', {
-            required: 'Confirma tu contrase��a.',
-            validate: (value, values) => value === values.password || 'Las contrase��as no coinciden.',
+            required: 'Confirma tu contraseña.',
+            validate: (value, values) => value === values.password || 'Las contraseñas no coinciden.',
           })}
         />
       </div>
@@ -168,13 +168,13 @@ function RegisterForm() {
       )}
 
       <button type="submit" className="btn btn--primary auth-submit" disabled={isSubmitting}>
-        {isSubmitting ? 'Creando cuenta�?�' : 'Crear cuenta'}
+        {isSubmitting ? 'Creando cuenta…' : 'Crear cuenta'}
         <UserPlus size={18} aria-hidden="true" />
       </button>
 
       <p className="auth-switch">
-        ��Ya tienes cuenta?{' '}
-        <Link className="auth-link" to="/login">Iniciar sesi��n</Link>
+        ¿Ya tienes cuenta?{' '}
+        <Link className="auth-link" to="/login">Iniciar sesión</Link>
       </p>
     </form>
   );
@@ -195,19 +195,19 @@ function Register() {
 
           <div className="auth__brand-body">
             <span className="auth__eyebrow">Acceso institucional</span>
-            <h2>Gesti��n segura para los laboratorios acadǸmicos</h2>
+            <h2>Gestión segura para los laboratorios académicos</h2>
             <p>
-              Administra usuarios, laboratorios y dispositivos biomǸtricos desde una sola
+              Administra usuarios, laboratorios y dispositivos biométricos desde una sola
               plataforma.
             </p>
             <ul className="auth__points">
-              <li><ShieldCheck size={18} aria-hidden="true" />Autenticaci��n biomǸtrica</li>
+              <li><ShieldCheck size={18} aria-hidden="true" />Autenticación biométrica</li>
               <li><UsersRound size={18} aria-hidden="true" />Permisos por roles</li>
               <li><Cpu size={18} aria-hidden="true" />Dispositivos ESP32</li>
             </ul>
           </div>
 
-          <p className="auth__brand-foot">Escuela PolitǸcnica Nacional �� Ecuador</p>
+          <p className="auth__brand-foot">Escuela Politécnica Nacional · Ecuador</p>
         </aside>
 
         <section className="auth__panel" aria-label="Formulario de registro de LabGuard">
