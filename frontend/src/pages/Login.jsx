@@ -16,17 +16,15 @@ import {
   ShieldCheck,
   UsersRound,
 } from 'lucide-react';
-import api from '../api/client';
+import {
+  iniciarSesion,
+  mensajeDeError,
+  recuperarPassword,
+  restablecerPassword,
+} from '../api/auth.service';
 import Logo from '../components/Logo';
+import { reglas } from '../utils/validaciones';
 import './Login.css';
-
-const emailRules = {
-  required: 'Ingresa tu correo electrónico.',
-  pattern: {
-    value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-    message: 'Ingresa un correo electrónico válido.',
-  },
-};
 
 function EmailField({ id, error, inputProps }) {
   const errorId = `${id}-error`;
@@ -102,16 +100,15 @@ function LoginForm({ onSwitch }) {
     handleSubmit,
     formState: { errors, isSubmitting },
   } = useForm({ mode: 'onTouched' });
+  const navigate = useNavigate();
 
-  const onSubmit = async ({ email, password }) => {
+  const onSubmit = async (datos) => {
     try {
-      const { data } = await api.post('/auth/login', { email, password });
-      localStorage.setItem('token', data.token);
+      const data = await iniciarSesion(datos);
       toast.success(data.mensaje);
+      navigate('/dashboard', { replace: true });
     } catch (error) {
-      toast.error(
-        error.response?.data?.mensaje || 'No se pudo conectar con el servidor'
-      );
+      toast.error(mensajeDeError(error, 'No se pudo iniciar sesión.'));
     }
   };
 
@@ -127,7 +124,7 @@ function LoginForm({ onSwitch }) {
       <EmailField
         id="login-email"
         error={errors.email?.message}
-        inputProps={register('email', emailRules)}
+        inputProps={register('email', reglas.email)}
       />
 
       <PasswordField
@@ -176,12 +173,11 @@ function RecoverForm({ onSwitch }) {
 
   const onSubmit = async ({ email }) => {
     try {
-      await api.post('/auth/recuperar', { email });
+      const data = await recuperarPassword(email);
+      toast.success(data.mensaje);
       setSent(true);
     } catch (error) {
-      toast.error(
-        error.response?.data?.mensaje || 'No se pudo conectar con el servidor'
-      );
+      toast.error(mensajeDeError(error, 'No se pudo enviar el correo.'));
     }
   };
 
@@ -220,7 +216,7 @@ function RecoverForm({ onSwitch }) {
       <EmailField
         id="recover-email"
         error={errors.email?.message}
-        inputProps={register('email', emailRules)}
+        inputProps={register('email', reglas.email)}
       />
 
       <button
@@ -250,13 +246,11 @@ function ResetForm({ token }) {
 
   const onSubmit = async ({ password }) => {
     try {
-      const { data } = await api.post(`/auth/restablecer/${token}`, { password });
+      const data = await restablecerPassword(token, password);
       toast.success(data.mensaje);
       navigate('/login', { replace: true });
     } catch (error) {
-      toast.error(
-        error.response?.data?.mensaje || 'No se pudo conectar con el servidor'
-      );
+      toast.error(mensajeDeError(error, 'No se pudo cambiar la contraseña.'));
     }
   };
 
@@ -276,8 +270,9 @@ function ResetForm({ token }) {
         autoComplete="new-password"
         error={errors.password?.message}
         inputProps={register('password', {
+          ...reglas.password,
           required: 'Ingresa tu nueva contraseña.',
-          minLength: { value: 8, message: 'Usa al menos 8 caracteres.' },
+          deps: ['confirmar'],
         })}
       />
 
@@ -286,11 +281,7 @@ function ResetForm({ token }) {
         label="Confirmar contraseña"
         autoComplete="new-password"
         error={errors.confirmar?.message}
-        inputProps={register('confirmar', {
-          required: 'Confirma tu nueva contraseña.',
-          validate: (value, values) =>
-            value === values.password || 'Las contraseñas no coinciden.',
-        })}
+        inputProps={register('confirmar', reglas.confirmar())}
       />
 
       <button
