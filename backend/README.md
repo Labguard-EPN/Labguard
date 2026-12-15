@@ -170,7 +170,7 @@ Cambia el rol de un usuario. Solo para `administrador` (necesita token).
 
 Respuestas:
 - `200` → `{ "mensaje": "Rol actualizado", "usuario": { ... } }`
-- `400` → rol no válido
+- `400` → id o rol no válido
 - `403` → el usuario que hace la petición no es administrador
 - `404` → usuario no encontrado
 
@@ -186,11 +186,26 @@ Respuestas:
 - `200` → datos del usuario
 - `401` → no se envió el token, o es falso o está expirado
 
+### PATCH `/api/auth/perfil`
+
+Actualiza los datos personales del usuario con sesión iniciada (necesita token). Se puede enviar solo los campos que cambian. El `rol`, `activo` y `password` se ignoran.
+
+```json
+{ "nombre": "Ana", "apellido": "Pérez", "cedula": "0102030405", "email": "ana@test.com" }
+```
+
+Validaciones: los campos enviados no pueden estar vacíos, email válido (se guarda en minúsculas), cédula de 10 dígitos, y el email o la cédula no pueden pertenecer a otro usuario.
+
+Respuestas:
+- `200` → `{ "mensaje": "Perfil actualizado", "usuario": { ... } }`
+- `400` → no se envió ningún dato, un dato no es válido, o el email o la cédula ya están registrados
+- `401` → token no enviado, falso, expirado, o usuario desactivado
+
 ## Proteger rutas
 
 En `src/middlewares/auth.js` hay dos middlewares:
 
-- `verificarToken`: deja pasar solo si la petición trae un token válido. Guarda los datos del token en `req.usuario` (`id` y `rol`).
+- `verificarToken`: deja pasar solo si la petición trae un token válido y el usuario existe y está activo. Guarda `id` y `rol` (leído de la base de datos, no del token) en `req.usuario`.
 - `verificarRol(...roles)`: deja pasar solo a los roles indicados. Va siempre después de `verificarToken`.
 
 Ejemplo:
