@@ -3,7 +3,8 @@ import bcrypt from 'bcrypt'
 import jwt from 'jsonwebtoken'
 import Usuario from '../models/Usuario.js'
 import { enviarCorreo } from '../services/email.js'
-import { validarRegistro, validarPassword } from '../utils/validaciones.js'
+import mongoose from 'mongoose'
+import { validarRegistro, validarPassword, validarPerfil } from '../utils/validaciones.js'
 
 const MINUTOS_RESET = 30
 const hashToken = (token) => crypto.createHash('sha256').update(token).digest('hex')
@@ -81,10 +82,60 @@ export const perfil = async (req, res) => {
     }
 }
 
+// El usuario solo puede cambiar sus datos personales: el rol, el estado y la contraseña no se tocan aquí
+export const actualizarPerfil = async (req, res) => {
+    try {
+        const { nombre, apellido, cedula, email } = req.body ?? {}
+
+        const error = validarPerfil({ nombre, apellido, cedula, email })
+        if (error) {
+            return res.status(400).json({ mensaje: error })
+        }
+
+        const cambios = {}
+        if (nombre !== undefined) cambios.nombre = nombre.trim()
+        if (apellido !== undefined) cambios.apellido = apellido.trim()
+        if (cedula !== undefined) cambios.cedula = cedula.trim()
+        if (email !== undefined) cambios.email = email.trim().toLowerCase()
+
+        const repetidos = []
+        if (cambios.email) repetidos.push({ email: cambios.email })
+        if (cambios.cedula) repetidos.push({ cedula: cambios.cedula })
+
+        if (repetidos.length) {
+            const existe = await Usuario.findOne({ _id: { $ne: req.usuario.id }, $or: repetidos })
+            if (existe) {
+                return res.status(400).json({ mensaje: 'El email o la cédula ya están registrados' })
+            }
+        }
+
+        const usuario = await Usuario.findByIdAndUpdate(
+            req.usuario.id,
+            cambios,
+            { returnDocument: 'after', runValidators: true }
+        ).select('-password')
+
+        if (!usuario) {
+            return res.status(404).json({ mensaje: 'Usuario no encontrado' })
+        }
+
+        res.json({ mensaje: 'Perfil actualizado', usuario })
+    } catch (error) {
+        if (error.code === 11000) {
+            return res.status(400).json({ mensaje: 'El email o la cédula ya están registrados' })
+        }
+        res.status(500).json({ mensaje: 'Error al actualizar el perfil', error: error.message })
+    }
+}
+
 // Solo un administrador puede cambiar el rol de un usuario
 export const cambiarRol = async (req, res) => {
     try {
-        const { rol } = req.body
+        const { rol } = req.body ?? {}
+
+        if (!mongoose.isValidObjectId(req.params.id)) {
+            return res.status(400).json({ mensaje: 'El id no es válido' })
+        }
         const rolesValidos = Usuario.schema.path('rol').enumValues
 
         if (!rolesValidos.includes(rol)) {
