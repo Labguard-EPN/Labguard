@@ -1,19 +1,16 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
+import { toast } from 'react-toastify';
 import {
-  ArrowLeft, ArrowRight, CheckCircle2, Cpu, Eye, EyeOff, IdCard, Info,
+  ArrowLeft, ArrowRight, CheckCircle2, Cpu, Eye, EyeOff, IdCard,
   Lock, Mail, ShieldCheck, User, UserPlus, UsersRound,
 } from 'lucide-react';
-import api from '../api/client';
+import { mensajeDeError, registrarUsuario } from '../api/auth.service';
 import Logo from '../components/Logo';
+import { reglas } from '../utils/validaciones';
 import './Login.css';
 import './Register.css';
-
-const nameRules = (campo) => ({
-  required: `Ingresa tu ${campo}.`,
-  validate: (value) => value.trim().length >= 2 || `Ingresa un ${campo} válido.`,
-});
 
 function Field({ id, label, icon: Icon, type = 'text', error, inputProps, ...rest }) {
   const [visible, setVisible] = useState(false);
@@ -58,25 +55,15 @@ function RegisterForm() {
     handleSubmit,
     formState: { errors, isSubmitting },
   } = useForm({ mode: 'onTouched' });
-  const [serverError, setServerError] = useState('');
   const [done, setDone] = useState(false);
 
-  const onSubmit = async ({ nombre, apellido, cedula, email, password }) => {
-    setServerError('');
+  const onSubmit = async (datos) => {
     try {
-      await api.post('/auth/registro', {
-        nombre: nombre.trim(),
-        apellido: apellido.trim(),
-        cedula,
-        email: email.trim().toLowerCase(),
-        password,
-      });
+      await registrarUsuario(datos);
+      toast.success('Cuenta creada correctamente.');
       setDone(true);
     } catch (error) {
-      setServerError(
-        error.response?.data?.mensaje ||
-          'No pudimos conectar con el servidor. Revisa tu conexión e intenta de nuevo.'
-      );
+      toast.error(mensajeDeError(error, 'No se pudo crear la cuenta.'));
     }
   };
 
@@ -109,12 +96,12 @@ function RegisterForm() {
         <Field
           id="reg-nombre" label="Nombre" icon={User} autoComplete="given-name" placeholder="Ana"
           error={errors.nombre?.message}
-          inputProps={register('nombre', nameRules('nombre'))}
+          inputProps={register('nombre', reglas.texto('nombre'))}
         />
         <Field
           id="reg-apellido" label="Apellido" icon={User} autoComplete="family-name" placeholder="Pérez"
           error={errors.apellido?.message}
-          inputProps={register('apellido', nameRules('apellido'))}
+          inputProps={register('apellido', reglas.texto('apellido'))}
         />
       </div>
 
@@ -122,20 +109,14 @@ function RegisterForm() {
         id="reg-cedula" label="Cédula" icon={IdCard} inputMode="numeric" maxLength={10}
         placeholder="10 dígitos"
         error={errors.cedula?.message}
-        inputProps={register('cedula', {
-          required: 'Ingresa tu cédula.',
-          pattern: { value: /^\d{10}$/, message: 'La cédula debe tener 10 dígitos.' },
-        })}
+        inputProps={register('cedula', reglas.cedula)}
       />
 
       <Field
         id="reg-email" label="Correo electrónico" icon={Mail} type="email" autoComplete="email"
         placeholder="nombre@epn.edu.ec"
         error={errors.email?.message}
-        inputProps={register('email', {
-          required: 'Ingresa tu correo electrónico.',
-          pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Ingresa un correo electrónico válido.' },
-        })}
+        inputProps={register('email', reglas.email)}
       />
 
       <div className="register-grid">
@@ -143,29 +124,15 @@ function RegisterForm() {
           id="reg-password" label="Contraseña" icon={Lock} type="password"
           autoComplete="new-password" placeholder="Mínimo 8 caracteres"
           error={errors.password?.message}
-          inputProps={register('password', {
-            required: 'Crea una contraseña.',
-            minLength: { value: 8, message: 'Usa al menos 8 caracteres.' },
-            deps: ['confirmar'],
-          })}
+          inputProps={register('password', { ...reglas.password, deps: ['confirmar'] })}
         />
         <Field
           id="reg-confirmar" label="Confirmar contraseña" icon={Lock} type="password"
           autoComplete="new-password" placeholder="Repítela"
           error={errors.confirmar?.message}
-          inputProps={register('confirmar', {
-            required: 'Confirma tu contraseña.',
-            validate: (value, values) => value === values.password || 'Las contraseñas no coinciden.',
-          })}
+          inputProps={register('confirmar', reglas.confirmar())}
         />
       </div>
-
-      {serverError && (
-        <p className="auth-notice register-alert" role="alert">
-          <Info size={17} aria-hidden="true" />
-          <span>{serverError}</span>
-        </p>
-      )}
 
       <button type="submit" className="btn btn--primary auth-submit" disabled={isSubmitting}>
         {isSubmitting ? 'Creando cuenta…' : 'Crear cuenta'}
