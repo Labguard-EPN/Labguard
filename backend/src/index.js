@@ -3,6 +3,7 @@ import cors from 'cors'
 import dotenv from 'dotenv'
 import conectarDB from './config/db.js'
 import authRoutes from './routes/auth.routes.js'
+import usuariosRoutes from './routes/usuarios.routes.js'
 
 dotenv.config()
 
@@ -23,6 +24,7 @@ app.get('/api/health', (req, res) => {
 })
 
 app.use('/api/auth', authRoutes)
+app.use('/api/usuarios', usuariosRoutes)
 
 conectarDB()
 

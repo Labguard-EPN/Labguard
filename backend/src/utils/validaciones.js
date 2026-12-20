@@ -31,3 +31,14 @@ export const validarPerfil = ({ nombre, apellido, cedula, email } = {}) => {
     if (cedula !== undefined && !/^\d{10}$/.test(cedula.trim())) return 'La cédula debe tener 10 dígitos'
     return null
 }
+
+export const validarCambioPassword = ({ passwordActual, passwordNueva } = {}) => {
+    if (typeof passwordActual !== 'string' || !passwordActual) return 'La contraseña actual es obligatoria'
+    if (passwordActual === passwordNueva) return 'La nueva contraseña debe ser distinta a la actual'
+    return validarPassword(passwordNueva)
+}
+
+export const validarIdHuella = (idHuella) => {
+    if (idHuella === undefined) return null
+    return Number.isInteger(idHuella) && idHuella > 0 ? null : 'El idHuella debe ser un entero positivo'
+}

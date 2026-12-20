@@ -4,7 +4,7 @@ import jwt from 'jsonwebtoken'
 import Usuario from '../models/Usuario.js'
 import { enviarCorreo } from '../services/email.js'
 import mongoose from 'mongoose'
-import { validarRegistro, validarPassword, validarPerfil } from '../utils/validaciones.js'
+import { validarRegistro, validarPassword, validarPerfil, validarCambioPassword } from '../utils/validaciones.js'
 
 const MINUTOS_RESET = 30
 const hashToken = (token) => crypto.createHash('sha256').update(token).digest('hex')
@@ -125,6 +125,33 @@ export const actualizarPerfil = async (req, res) => {
             return res.status(400).json({ mensaje: 'El email o la cédula ya están registrados' })
         }
         res.status(500).json({ mensaje: 'Error al actualizar el perfil', error: error.message })
+    }
+}
+
+export const cambiarPassword = async (req, res) => {
+    try {
+        const { passwordActual, passwordNueva } = req.body ?? {}
+
+        const error = validarCambioPassword({ passwordActual, passwordNueva })
+        if (error) {
+            return res.status(400).json({ mensaje: error })
+        }
+
+        const usuario = await Usuario.findById(req.usuario.id)
+        if (!usuario) {
+            return res.status(404).json({ mensaje: 'Usuario no encontrado' })
+        }
+
+        if (!(await bcrypt.compare(passwordActual, usuario.password))) {
+            return res.status(401).json({ mensaje: 'La contraseña actual es incorrecta' })
+        }
+
+        usuario.password = await bcrypt.hash(passwordNueva, 10)
+        await usuario.save()
+
+        res.json({ mensaje: 'Contraseña actualizada' })
+    } catch (error) {
+        res.status(500).json({ mensaje: 'Error al actualizar la contraseña', error: error.message })
     }
 }
 
