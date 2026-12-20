@@ -1,0 +1,72 @@
+.cta {
+  padding: 0 0 clamp(64px, 9vw, 112px);
+}
+
+.cta__card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 36px;
+  overflow: hidden;
+  padding: clamp(36px, 5vw, 64px);
+  border-radius: 26px;
+  background: linear-gradient(120deg, #0a2a4a 0%, #123c63 60%, #1e5f92 100%);
+  color: #fff;
+  box-shadow: var(--shadow-lg);
+}
+
+.cta__card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 42px 42px;
+  -webkit-mask-image: radial-gradient(ellipse at 75% 40%, #000 0%, transparent 78%);
+  mask-image: radial-gradient(ellipse at 75% 40%, #000 0%, transparent 78%);
+  pointer-events: none;
+}
+
+.cta__card::after {
+  content: '';
+  position: absolute;
+  top: -140px;
+  right: -120px;
+  width: 360px;
+  height: 360px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(242, 193, 78, 0.28), transparent 65%);
+  pointer-events: none;
+}
+
+.cta__content {
+  position: relative;
+  z-index: 1;
+  max-width: 640px;
+}
+
+.cta h2 {
+  margin: 12px 0;
+  color: #fff;
+  font-size: clamp(1.7rem, 3.2vw, 2.4rem);
+}
+
+.cta p {
+  color: #c7d6e6;
+  line-height: 1.7;
+}
+
+.cta .btn {
+  position: relative;
+  z-index: 1;
+  flex: none;
+}
+
+@media (max-width: 720px) {
+  .cta__card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

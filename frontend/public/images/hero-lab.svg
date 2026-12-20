@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 560" width="720" height="560" role="img" aria-labelledby="heroTitle heroDesc">
+  <title id="heroTitle">Laboratorio académico con panel de gestión y lector biométrico</title>
+  <desc id="heroDesc">Ilustración de un panel de control de LabGuard conectado a un lector de huellas dactilares, con una tarjeta de acceso verificado.</desc>
+  <defs>
+    <linearGradient id="hero-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0C2E52" />
+      <stop offset="0.55" stop-color="#0A2A4A" />
+      <stop offset="1" stop-color="#071C33" />
+    </linearGradient>
+    <linearGradient id="hero-gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F2C14E" />
+      <stop offset="1" stop-color="#D9A521" />
+    </linearGradient>
+    <linearGradient id="hero-gold-area" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F2C14E" stop-opacity="0.35" />
+      <stop offset="1" stop-color="#F2C14E" stop-opacity="0" />
+    </linearGradient>
+    <radialGradient id="hero-glow-gold" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#F2C14E" stop-opacity="0.32" />
+      <stop offset="1" stop-color="#F2C14E" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="hero-glow-red" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#B3202E" stop-opacity="0.28" />
+      <stop offset="1" stop-color="#B3202E" stop-opacity="0" />
+    </radialGradient>
+    <pattern id="hero-grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0v32" fill="none" stroke="#FFFFFF" stroke-opacity="0.05" stroke-width="1" />
+    </pattern>
+    <filter id="hero-card-shadow" x="-30%" y="-30%" width="160%" height="170%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#03101E" flood-opacity="0.45" />
+    </filter>
+  </defs>
+
+  <rect width="720" height="560" rx="32" fill="url(#hero-bg)" />
+  <rect width="720" height="560" rx="32" fill="url(#hero-grid)" />
+  <circle cx="588" cy="108" r="164" fill="url(#hero-glow-gold)" />
+  <circle cx="96" cy="486" r="150" fill="url(#hero-glow-red)" />
+
+  <!-- Panel de control -->
+  <rect x="44" y="70" width="424" height="302" rx="20" fill="#0B2A48" stroke="#FFFFFF" stroke-opacity="0.12" />
+  <path d="M64 70h384a20 20 0 0 1 20 20v28H44V90a20 20 0 0 1 20-20Z" fill="#10365A" />
+  <circle cx="68" cy="94" r="4" fill="#B3202E" />
+  <circle cx="84" cy="94" r="4" fill="#D9A521" />
+  <circle cx="100" cy="94" r="4" fill="#5E88B0" />
+  <text x="120" y="99" fill="#A9C1DA" font-family="Inter, Segoe UI, sans-serif" font-size="12" font-weight="500">LabGuard · Panel de control</text>
+
+  <!-- Tarjetas de métricas -->
+  <g>
+    <rect x="64" y="136" width="114" height="58" rx="12" fill="#FFFFFF" fill-opacity="0.05" stroke="#FFFFFF" stroke-opacity="0.08" />
+    <rect x="64" y="136" width="4" height="58" rx="2" fill="#D9A521" />
+    <text x="82" y="158" fill="#8FA9C4" font-family="Inter, Segoe UI, sans-serif" font-size="10">Usuarios</text>
+    <text x="82" y="180" fill="#FFFFFF" font-family="Sora, Inter, sans-serif" font-size="19" font-weight="700">128</text>
+
+    <rect x="194" y="136" width="114" height="58" rx="12" fill="#FFFFFF" fill-opacity="0.05" stroke="#FFFFFF" stroke-opacity="0.08" />
+    <rect x="194" y="136" width="4" height="58" rx="2" fill="#B3202E" />
+    <text x="212" y="158" fill="#8FA9C4" font-family="Inter, Segoe UI, sans-serif" font-size="10">Laboratorios</text>
+    <text x="212" y="180" fill="#FFFFFF" font-family="Sora, Inter, sans-serif" font-size="19" font-weight="700">12</text>
+
+    <rect x="324" y="136" width="114" height="58" rx="12" fill="#FFFFFF" fill-opacity="0.05" stroke="#FFFFFF" stroke-opacity="0.08" />
+    <rect x="324" y="136" width="4" height="58" rx="2" fill="#5E88B0" />
+    <text x="342" y="158" fill="#8FA9C4" font-family="Inter, Segoe UI, sans-serif" font-size="10">Dispositivos</text>
+    <text x="342" y="180" fill="#FFFFFF" font-family="Sora, Inter, sans-serif" font-size="19" font-weight="700">06</text>
+  </g>
+
+  <!-- Gráfico -->
+  <rect x="64" y="212" width="274" height="140" rx="14" fill="#FFFFFF" fill-opacity="0.04" stroke="#FFFFFF" stroke-opacity="0.07" />
+  <text x="80" y="236" fill="#A9C1DA" font-family="Inter, Segoe UI, sans-serif" font-size="10">Accesos registrados por semana</text>
+  <g stroke="#FFFFFF" stroke-opacity="0.07">
+    <line x1="80" y1="262" x2="322" y2="262" />
+    <line x1="80" y1="292" x2="322" y2="292" />
+    <line x1="80" y1="322" x2="322" y2="322" />
+  </g>
+  <path d="M80 326 116 300 152 308 188 274 224 286 260 250 296 260 322 232V338H80Z" fill="url(#hero-gold-area)" />
+  <path d="M80 326 116 300 152 308 188 274 224 286 260 250 296 260 322 232" fill="none" stroke="url(#hero-gold)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+  <g fill="#F2C14E">
+    <circle cx="116" cy="300" r="3" />
+    <circle cx="188" cy="274" r="3" />
+    <circle cx="260" cy="250" r="3" />
+    <circle cx="322" cy="232" r="3" />
+  </g>
+
+  <!-- Lista de roles -->
+  <rect x="354" y="212" width="94" height="140" rx="14" fill="#FFFFFF" fill-opacity="0.04" stroke="#FFFFFF" stroke-opacity="0.07" />
+  <text x="368" y="236" fill="#A9C1DA" font-family="Inter, Segoe UI, sans-serif" font-size="10">Roles</text>
+  <g>
+    <circle cx="378" cy="256" r="8" fill="#1E5F92" />
+    <rect x="392" y="252" width="42" height="5" rx="2.5" fill="#FFFFFF" fill-opacity="0.4" />
+    <circle cx="378" cy="284" r="8" fill="#B3202E" />
+    <rect x="392" y="280" width="34" height="5" rx="2.5" fill="#FFFFFF" fill-opacity="0.4" />
+    <circle cx="378" cy="312" r="8" fill="#D9A521" />
+    <rect x="392" y="308" width="38" height="5" rx="2.5" fill="#FFFFFF" fill-opacity="0.4" />
+  </g>
+</svg>
