@@ -1,6 +1,6 @@
 import bcrypt from 'bcrypt'
 import Usuario from '../models/Usuario.js'
-import { validarRegistro, validarIdHuella } from '../utils/validaciones.js'
+import { validarRegistro, validarIdHuella, validarPerfil } from '../utils/validaciones.js'
 
 export const crearUsuario = async (req, res) => {
     try {
@@ -46,5 +46,63 @@ export const listarUsuarios = async (req, res) => {
         res.json(usuarios)
     } catch (error) {
         res.status(500).json({ mensaje: 'Error al listar los usuarios', error: error.message })
+    }
+}
+
+export const obtenerUsuario = async (req, res) => {
+    try {
+        const usuario = await Usuario.findById(req.params.id).select('-password')
+        if (!usuario) return res.status(404).json({ mensaje: 'Usuario no encontrado' })
+        res.json(usuario)
+    } catch (error) {
+        res.status(500).json({ mensaje: 'Error al obtener el usuario', error: error.message })
+    }
+}
+
+export const actualizarUsuario = async (req, res) => {
+    try {
+        const { nombre, apellido, cedula, email, rol } = req.body ?? {}
+
+        const error = validarPerfil({ nombre, apellido, cedula, email })
+        if (error) return res.status(400).json({ mensaje: error })
+
+        const rolesValidos = Usuario.schema.path('rol').enumValues
+        if (rol !== undefined && !rolesValidos.includes(rol)) {
+            return res.status(400).json({ mensaje: `Rol no válido. Opciones: ${rolesValidos.join(', ')}` })
+        }
+        if (req.params.id === req.usuario.id && rol !== undefined && rol !== 'administrador') {
+            return res.status(400).json({ mensaje: 'No puedes quitarte tu propio rol de administrador' })
+        }
+
+        const cambios = Object.fromEntries(
+            Object.entries({ nombre, apellido, cedula, email, rol })
+                .filter(([, v]) => v !== undefined)
+                .map(([k, v]) => [k, v.trim()])
+        )
+        const usuario = await Usuario.findByIdAndUpdate(req.params.id, cambios, { returnDocument: 'after', runValidators: true }).select('-password')
+        if (!usuario) return res.status(404).json({ mensaje: 'Usuario no encontrado' })
+
+        res.json({ mensaje: 'Usuario actualizado', usuario })
+    } catch (error) {
+        if (error.code === 11000) return res.status(400).json({ mensaje: 'El email o la cédula ya están registrados' })
+        res.status(500).json({ mensaje: 'Error al actualizar el usuario', error: error.message })
+    }
+}
+
+// Desactivación lógica: el registro no se borra, así se conserva el historial
+export const cambiarEstado = async (req, res) => {
+    try {
+        const { activo } = req.body ?? {}
+        if (typeof activo !== 'boolean') return res.status(400).json({ mensaje: 'El campo activo debe ser true o false' })
+        if (req.params.id === req.usuario.id && !activo) {
+            return res.status(400).json({ mensaje: 'No puedes desactivar tu propia cuenta' })
+        }
+
+        const usuario = await Usuario.findByIdAndUpdate(req.params.id, { activo }, { returnDocument: 'after' }).select('-password')
+        if (!usuario) return res.status(404).json({ mensaje: 'Usuario no encontrado' })
+
+        res.json({ mensaje: activo ? 'Usuario activado' : 'Usuario desactivado', usuario })
+    } catch (error) {
+        res.status(500).json({ mensaje: 'Error al cambiar el estado', error: error.message })
     }
 }

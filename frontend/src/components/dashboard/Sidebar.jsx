@@ -7,9 +7,10 @@ import {
   LogOut,
   Settings,
   UserRound,
+  Users,
   X,
 } from 'lucide-react';
-import { clearSession } from '../../utils/session';
+import { clearSession, getSessionUser } from '../../utils/session';
 
 const NAV_ITEMS = [
   { to: '/dashboard', label: 'Inicio', icon: House, end: true },
@@ -21,6 +22,10 @@ const NAV_ITEMS = [
 
 function Sidebar({ open, onClose }) {
   const navigate = useNavigate();
+  // El enlace de administración solo aparece para el rol administrador
+  const items = getSessionUser().rol === 'administrador'
+    ? [NAV_ITEMS[0], { to: '/dashboard/admin', label: 'Administración', icon: Users }, ...NAV_ITEMS.slice(1)]
+    : NAV_ITEMS;
 
   const handleLogout = () => {
     clearSession();
@@ -53,7 +58,7 @@ function Sidebar({ open, onClose }) {
 
       <p className="dash-sidebar__label">Panel de usuario</p>
       <nav className="dash-nav" aria-label="Navegación principal">
-        {NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
+        {items.map(({ to, label, icon: Icon, end }) => (
           <NavLink
             key={to}
             to={to}

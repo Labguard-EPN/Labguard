@@ -10,6 +10,10 @@ const PAGE_META = {
     title: 'Inicio',
     subtitle: 'Bienvenido al panel de gestión de LabGuard.',
   },
+  '/dashboard/admin': {
+    title: 'Administración',
+    subtitle: 'Gestión de usuarios de LabGuard.',
+  },
   '/dashboard/perfil': {
     title: 'Mi perfil',
     subtitle: 'Consulta y actualiza tu información personal.',
