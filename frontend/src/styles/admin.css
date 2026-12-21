@@ -1,0 +1,25 @@
+.admin-page { display: grid; gap: 20px; }
+.admin-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; }
+.admin-stats .dash-card { display: grid; padding: 18px; }
+.admin-stats strong { font: 700 1.8rem var(--font-heading); color: var(--epn-navy-900); }
+.admin-panel { padding: 20px; min-width: 0; }
+.admin-toolbar, .admin-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.admin-toolbar input { flex: 1; min-width: 200px; }
+.admin-page input, .admin-page select, .admin-page button {
+  font: inherit; padding: 8px 12px; border: 1px solid var(--epn-gray-200);
+  border-radius: var(--radius-sm); background: #fff; color: var(--epn-ink);
+}
+.admin-page button { cursor: pointer; }
+.admin-page button.is-primary { background: var(--epn-navy-800); color: #fff; }
+.admin-aviso { padding: 10px 12px; background: var(--epn-blue-100); border-radius: var(--radius-sm); }
+.admin-table { overflow-x: auto; margin-top: 12px; }
+.admin-table table { width: 100%; border-collapse: collapse; }
+.admin-table th, .admin-table td { padding: 10px; text-align: left; border-bottom: 1px solid var(--epn-gray-200); }
+.admin-table td.admin-actions { border-bottom: 0; }
+.admin-modal { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 16px; background: rgba(6, 23, 43, 0.55); }
+.admin-modal > div { width: min(480px, 100%); max-height: 90vh; overflow-y: auto; padding: 24px; background: #fff; border-radius: var(--radius-md); }
+.admin-form { display: grid; gap: 12px; }
+.admin-form label { display: grid; gap: 4px; }
+.admin-form small { color: var(--epn-red); }
+.admin-modal dl div { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; }
+.admin-modal dd { margin: 0; text-align: right; overflow-wrap: anywhere; }

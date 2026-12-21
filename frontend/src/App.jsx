@@ -9,6 +9,7 @@ import Home from './pages/Home';
 import Login from './pages/Login';
 import Register from './pages/Register';
 
+import AdminPage from './pages/dashboard/AdminPage';
 import HomePage from './pages/dashboard/HomePage';
 import ProfilePage from './pages/dashboard/ProfilePage';
 import LaboratoriosPage from './pages/dashboard/LaboratoriosPage';
@@ -30,6 +31,7 @@ function App() {
       <Route element={<ProtectedRoute />}>
         <Route path="/dashboard" element={<DashboardLayout />}>
           <Route index element={<HomePage />} />
+          <Route path="admin" element={<AdminPage />} />
           <Route path="perfil" element={<ProfilePage />} />
           <Route path="laboratorios" element={<LaboratoriosPage />} />
           <Route path="historial" element={<HistorialPage />} />
